@@ -17,7 +17,6 @@ import reporting.report.view_util as report_view_util
 import reporting.users.view_util as users_view_util
 from reporting.dasmon.models import ActiveInstrument
 from reporting.report.models import Instrument
-from reporting.users.models import SiteNotification
 
 from . import view_util
 
@@ -318,12 +317,6 @@ def diagnostics(request, instrument):
     template_values["post_diagnostics"] = red_diag
     template_values["reduction_queue_size"] = red_queue_size
     template_values["action_messages"] = actions
-
-    notices = []
-    for item in SiteNotification.objects.filter(is_active=True):
-        notices.append(item.message)
-    if len(notices) > 0:
-        template_values["user_alert"] = notices
 
     return render(request, "dasmon/diagnostics.html", template_values)
 
