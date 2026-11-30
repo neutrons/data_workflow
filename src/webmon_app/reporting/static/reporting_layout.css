@@ -364,6 +364,7 @@ img {border: 0;}
     -webkit-border-radius: 5px;
     border-radius: 5px; /* future proofing */
 }
+.user_alert .site_notifications,
 .user_alert #alert_message {
     padding: 5px;
     text-align: center;

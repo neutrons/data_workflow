@@ -80,6 +80,14 @@
 <div class="banner_title">{% block banner %}Data Processing Report{% endblock %}</div>
 
 <div class='user_alert'>
+  {% if site_notifications %}
+  {# kept out of #alert_message so new_alert() doesn't wipe it #}
+  <div class="site_notifications">
+  {% for item in site_notifications %}
+    {{ item|safe }} {% if not forloop.last %}<br><br>{% endif %}
+  {% endfor %}
+  </div>
+  {% endif %}
   {% if messages %}
   <div id="alert_message">
   {% for message in messages %}
@@ -88,11 +96,8 @@
   {% endfor %}
   </div>
   {% endif %}
-  {% if user_alert or site_notifications %}
+  {% if user_alert %}
   <div id="alert_message">
-  {% for item in site_notifications %}
-    {{ item|safe }} {% if not forloop.last or user_alert %}<br><br>{% endif %}
-  {% endfor %}
   {% for item in user_alert %}
     {{ item|safe }} {% if not forloop.last %}<br><br>{% endif %}
   {% endfor %}
