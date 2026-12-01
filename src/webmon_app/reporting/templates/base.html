@@ -64,7 +64,7 @@
 </script>
 </head>
 <body>
-{% if user_alert or messages %}
+{% if user_alert or messages or site_notifications %}
 <script id="source" language="javascript" type="text/javascript">
     $(document).ready(show_alert);
 </script>
@@ -80,6 +80,14 @@
 <div class="banner_title">{% block banner %}Data Processing Report{% endblock %}</div>
 
 <div class='user_alert'>
+  {% if site_notifications %}
+  {# kept out of #alert_message so new_alert() doesn't wipe it #}
+  <div class="site_notifications">
+  {% for item in site_notifications %}
+    {{ item|safe }} {% if not forloop.last %}<br><br>{% endif %}
+  {% endfor %}
+  </div>
+  {% endif %}
   {% if messages %}
   <div id="alert_message">
   {% for message in messages %}
