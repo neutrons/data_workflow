@@ -13,15 +13,18 @@ Run (with the stack up via ``docker compose up -d``)::
     python scripts/profiling/baseline_profile.py \\
         --scenario blocking --capacity 1
 
-Against the test env, with passwords in AMQ_PASSWORD and DATABASE_PASS::
+Against the test env through SSH tunnels, with passwords in AMQ_PASSWORD and DATABASE_PASS::
 
+    ssh -N -L 16613:localhost:61613 cloud@amqbroker-test.ornl.gov &
+    ssh -N -L 15432:localhost:5432 cloud@workflowdb-test.ornl.gov &
     python scripts/profiling/baseline_profile.py --scenario each-instrument --capacity 3 \\
-        --host amqbroker-test.ornl.gov --user icat --db-host workflowdb-test.ornl.gov
+        --host localhost --port 16613 --user icat --db-host localhost --db-port 15432
 
 Scenarios:
-    blocking        - 60 ARCS runs flood, then 8 REF_L runs (shape of the March 2026 incident)
-    large-dataset   - 1 VULCAN run ahead of normal runs from 3 instruments
+    blocking        - 60 CG2 runs flood, then 8 EQSANS runs (the March 2026 incident)
+    large-dataset   - 3 long VENUS runs (REDUCE_SLEEP_VENUS) ahead of normal runs from 3 instruments
     fairness        - 10 interleaved runs each from 5 instruments
+    prod-burst      - the worst 10 minutes on prod, scaled to 3 nodes (needs --timeout 900)
     each-instrument - 1 run for each load test instrument, to check routing end to end
 
 Run numbers count up from --run-base, which defaults to a new block every minute.
@@ -52,110 +55,40 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import load_test_instruments  # noqa: E402
 import metrics  # noqa: E402
 
-# Each scenario is an ordered list of phases, sent in order, so the first phase
-# builds the backlog. The data files must be ones baked into the autoreducer
-# image (SNSdata.tar.gz): a run only occupies a worker if its file exists in the
-# container, otherwise it errors out instantly and creates no contention.
-ARCS_FILE = "/SNS/ARCS/IPTS-27800/nexus/ARCS_214583.nxs.h5"
-REF_L_FILE = "/SNS/REF_L/IPTS-33077/nexus/REF_L_214746.nxs.h5"
-REF_M_FILE = "/SNS/REF_M/IPTS-30794/nexus/REF_M_42112.nxs.h5"
-VULCAN_FILE = "/SNS/VULCAN/IPTS-1234/nexus/VULCAN_12345.nxs.h5"
-PG3_FILE = "/SNS/PG3/IPTS-4321/nexus/PG3_54321.nxs.h5"
-NOM_FILE = "/SNS/NOM/IPTS-1001/nexus/NOM_10002.nxs.h5"
-
+# Phases go out in order, so the first one builds the backlog. They only use the fake
+# instruments, so each run just sleeps for REDUCE_SLEEP or REDUCE_SLEEP_<INST> seconds.
 SCENARIOS = {
-    # March-incident shape: a flood instrument (ARCS, stands in for CG2) sends
-    # many runs first, then a victim (REF_L, stands in for EQSANS) sends a few.
-    # On the shared FIFO queue the victim waits behind the entire flood.
+    # the March 2026 incident: CG2 floods, then EQSANS sends a few runs
     "blocking": [
-        {
-            "instrument": "arcs",
-            "count": 60,
-            "facility": "SNS",
-            "ipts": "IPTS-27800",
-            "data_file": ARCS_FILE,
-        },
-        {
-            "instrument": "ref_l",
-            "count": 8,
-            "facility": "SNS",
-            "ipts": "IPTS-33077",
-            "data_file": REF_L_FILE,
-        },
+        {"instrument": "cg2", "count": 60},
+        {"instrument": "eqsans", "count": 8},
     ],
-    # One long "large dataset" run (VULCAN, ~20s via reduce_large.py) sent first,
-    # then normal short runs from three other instruments. On a system with spare
-    # workers the normals should not wait for the large job.
+    # one long VENUS run per test node, then short runs
     "large-dataset": [
-        {
-            "instrument": "vulcan",
-            "count": 1,
-            "facility": "SNS",
-            "ipts": "IPTS-1234",
-            "data_file": VULCAN_FILE,
-        },
-        {
-            "instrument": "arcs",
-            "count": 5,
-            "facility": "SNS",
-            "ipts": "IPTS-27800",
-            "data_file": ARCS_FILE,
-        },
-        {
-            "instrument": "ref_l",
-            "count": 5,
-            "facility": "SNS",
-            "ipts": "IPTS-33077",
-            "data_file": REF_L_FILE,
-        },
-        {
-            "instrument": "ref_m",
-            "count": 5,
-            "facility": "SNS",
-            "ipts": "IPTS-30794",
-            "data_file": REF_M_FILE,
-        },
+        {"instrument": "venus", "count": 3},
+        {"instrument": "bss", "count": 5},
+        {"instrument": "seq", "count": 5},
+        {"instrument": "snap", "count": 5},
     ],
-    # Equal batches interleaved across five instruments. A fair system finishes
-    # them roughly evenly; a shared FIFO serves them in submission order.
+    # equal batches, sent round-robin
     "fairness": [
-        {
-            "instrument": "arcs",
-            "count": 10,
-            "facility": "SNS",
-            "ipts": "IPTS-27800",
-            "data_file": ARCS_FILE,
-        },
-        {
-            "instrument": "ref_l",
-            "count": 10,
-            "facility": "SNS",
-            "ipts": "IPTS-33077",
-            "data_file": REF_L_FILE,
-        },
-        {
-            "instrument": "ref_m",
-            "count": 10,
-            "facility": "SNS",
-            "ipts": "IPTS-30794",
-            "data_file": REF_M_FILE,
-        },
-        {
-            "instrument": "pg3",
-            "count": 10,
-            "facility": "SNS",
-            "ipts": "IPTS-4321",
-            "data_file": PG3_FILE,
-        },
-        {
-            "instrument": "nom",
-            "count": 10,
-            "facility": "SNS",
-            "ipts": "IPTS-1001",
-            "data_file": NOM_FILE,
-        },
+        {"instrument": "corelli", "count": 10},
+        {"instrument": "mandi", "count": 10},
+        {"instrument": "topaz", "count": 10},
+        {"instrument": "cg3", "count": 10},
+        {"instrument": "hb3a", "count": 10},
     ],
-    # one run per load test instrument; the client fills in facility, IPTS and data file
+    # worst 10 minutes on prod (Oct-Nov 2026), scaled to 3 nodes. VENUS stands in for NOM.
+    # Set REDUCE_SLEEP_<INST> to the prod median / 10 on the autoreducers.
+    "prod-burst": [
+        {"instrument": "hb2c", "count": 110},
+        {"instrument": "cg2", "count": 30},
+        {"instrument": "seq", "count": 16},
+        {"instrument": "venus", "count": 4},
+        {"instrument": "snap", "count": 5},
+        {"instrument": "eqsans", "count": 4},
+        {"instrument": "mandi", "count": 1},
+    ],
     "each-instrument": [{"instrument": name, "count": 1} for name in sorted(load_test_instruments.INSTRUMENTS)],
 }
 
@@ -186,12 +119,7 @@ def send_workload(client, scenario, interleave):
     sent = set()
 
     def _send(p):
-        msg = client.send_run(
-            p["instrument"],
-            facility=p.get("facility"),
-            data_file=p.get("data_file"),
-            ipts=p.get("ipts"),
-        )
+        msg = client.send_run(p["instrument"])
         sent.add((p["instrument"], msg["run_number"]))
 
     if interleave:

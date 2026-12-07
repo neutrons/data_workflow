@@ -197,6 +197,12 @@ class TestBaselineScenarios:
         sent = baseline_profile.send_workload(client(), "each-instrument", interleave=False)
         assert sorted(name for name, _ in sent) == sorted(lti.INSTRUMENTS)
 
+    def test_scenarios_only_use_load_test_instruments(self):
+        # the tests/data instruments run real scripts, so their timing isn't controlled
+        for scenario, phases in baseline_profile.SCENARIOS.items():
+            for phase in phases:
+                assert phase["instrument"] in lti.INSTRUMENTS, scenario
+
     def test_scenarios_never_repeat_a_run(self):
         for scenario in baseline_profile.SCENARIOS:
             c = client()
