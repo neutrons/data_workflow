@@ -18,26 +18,27 @@ Configuration
 web-monitor environment variables
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-====================== ====== ===========
-Variable               Secret Description
-====================== ====== ===========
-AMQ_BROKER                    List of ActiveMQ brokers
-APP_SECRET             yes    `Django SECRET_KEY <https://docs.djangoproject.com/en/3.2/ref/settings/#secret-key>`_
-CATALOG_URL            yes    `ONCat URL <https://oncat.ornl.gov>`_
-CATALOG_API_TOKEN      yes    `ONCat API token <https://oncat.ornl.gov>`_
-DATABASE_HOST                 PostgreSQL hostname
-DATABASE_NAME                 Database name
-DATABASE_PASS          yes    PostgreSQL Owner password
-DATABASE_PORT                 PostgreSQL post
-DATABASE_USER                 PostgreSQL Owner username
-DJANGO_SETTINGS_MODULE        `Description of settings <https://data-workflow.readthedocs.io/en/latest/developer/instruction/build.html?highlight=DJANGO_SETTINGS_MODULE#description-of-settings>`_
-ICAT_PASS              yes    ActiveMQ password
-ICAT_USER                     ActiveMQ username
-LDAP_DOMAIN_COMPONENT  yes    Use in `AUTH_LDAP_USER_DN_TEMPLATE <https://django-auth-ldap.readthedocs.io/en/latest/reference.html#std:setting-AUTH_LDAP_USER_DN_TEMPLATE>`_
-LDAP_SERVER_URI        yes    `AUTH_LDAP_SERVER_URI <https://django-auth-ldap.readthedocs.io/en/latest/reference.html#auth-ldap-server-uri>`_
-TIME_ZONE                     `Time zone to use <https://docs.djangoproject.com/en/3.2/ref/settings/#time-zone-1>`_
-LOAD_INITIAL_DATA             In non-production environments, loads default database "db_init.json" when set to "true". Set to "false" if loading a database dump instead
-====================== ====== ===========
+============================= ====== ===========
+Variable                      Secret Description
+============================= ====== ===========
+AMQ_BROKER                           List of ActiveMQ brokers
+APP_SECRET                    yes    `Django SECRET_KEY <https://docs.djangoproject.com/en/3.2/ref/settings/#secret-key>`_
+CATALOG_URL                   yes    `ONCat URL <https://oncat.ornl.gov>`_
+CATALOG_API_TOKEN             yes    `ONCat API token <https://oncat.ornl.gov>`_
+DATABASE_HOST                        PostgreSQL hostname
+DATABASE_NAME                        Database name
+DATABASE_PASS                 yes    PostgreSQL Owner password
+DATABASE_PORT                        PostgreSQL post
+DATABASE_USER                        PostgreSQL Owner username
+DJANGO_SETTINGS_MODULE               `Description of settings <https://data-workflow.readthedocs.io/en/latest/developer/instruction/build.html?highlight=DJANGO_SETTINGS_MODULE#description-of-settings>`_
+ICAT_PASS                     yes    ActiveMQ password
+ICAT_USER                            ActiveMQ username
+LDAP_DOMAIN_COMPONENT         yes    Use in `AUTH_LDAP_USER_DN_TEMPLATE <https://django-auth-ldap.readthedocs.io/en/latest/reference.html#std:setting-AUTH_LDAP_USER_DN_TEMPLATE>`_
+LDAP_SERVER_URI               yes    `AUTH_LDAP_SERVER_URI <https://django-auth-ldap.readthedocs.io/en/latest/reference.html#auth-ldap-server-uri>`_
+TIME_ZONE                            `Time zone to use <https://docs.djangoproject.com/en/3.2/ref/settings/#time-zone-1>`_
+LOAD_INITIAL_DATA                    In non-production environments, loads default database "db_init.json" when set to "true". Set to "false" if loading a database dump instead
+REDUCTION_QUEUE_DASHBOARD_URL        Link to the reduction queue dashboard on the diagnostics page. ``{instrument}`` is replaced with the instrument name
+============================= ====== ===========
 
 workflow-db environment variables
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

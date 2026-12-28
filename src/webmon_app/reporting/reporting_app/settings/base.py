@@ -324,6 +324,10 @@ LIVE_DATA_SERVER_DOMAIN = environ.get("LIVE_DATA_SERVER_DOMAIN", "livedata.sns.g
 LIVE_DATA_SERVER_PORT = environ.get("LIVE_DATA_SERVER_PORT", "443")
 LIVE_PLOT_SECRET_KEY = environ.get("LIVE_PLOT_SECRET_KEY", "")
 
+# Dashboard of the reduction queue sizes, linked from the diagnostics page.
+# "{instrument}" in the URL is replaced with the instrument name, e.g. HB2C.
+REDUCTION_QUEUE_DASHBOARD_URL = environ.get("REDUCTION_QUEUE_DASHBOARD_URL", "")
+
 # set up the mapping of instruments to facilities
 FACILITY_INFO = defaultdict(lambda: "SNS")  # SNS is the default
 # add hfir instruments
