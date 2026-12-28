@@ -1,6 +1,6 @@
 import pytest
 from django.contrib.auth.models import User
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from workflow.database.report.models import IPTS, DataRun, WorkflowSummary
@@ -587,6 +587,19 @@ class DiagnosticsViewTest(TestCase):
         self.assertEqual(response.status_code, 200)
         assert "test_instrument" in str(response.context)
         assert "TEST_INSTRUMENT" in str(response.context)
+
+    @override_settings(REDUCTION_QUEUE_DASHBOARD_URL="https://grafana.example/d/queues?var-instrument={instrument}")
+    def test_reduction_queue_dashboard_link(self):
+        response = self.client.get(reverse("dasmon:diagnostics", args=["test_instrument"]))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Reduction queue length:")
+        self.assertContains(response, 'href="https://grafana.example/d/queues?var-instrument=TEST_INSTRUMENT"')
+
+    @override_settings(REDUCTION_QUEUE_DASHBOARD_URL="")
+    def test_no_reduction_queue_dashboard_link(self):
+        response = self.client.get(reverse("dasmon:diagnostics", args=["test_instrument"]))
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "Reduction queue length:")
 
 
 class GetUpdateViewTest(TestCase):
